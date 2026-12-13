@@ -1,13 +1,17 @@
 <?php
 /**
- * Riceve il form "Richiedi un preventivo" e lo inoltra via email.
+ * Riceve il form "Richiedi un preventivo" e lo inoltra via email (SMTP).
+ * I parametri della casella sono in config.php (vedi config.example.php).
  * Risponde in JSON: {"ok": true} oppure {"ok": false, "error": "..."}.
  */
 
-const DESTINATARI = 'arep@arepsrl.it, prontointervento@arepsrl.it';
-// Il mittente deve essere una casella del dominio, altrimenti il messaggio
-// rischia di essere rifiutato o di finire nello spam.
-const MITTENTE = 'arep@arepsrl.it';
+use PHPMailer\PHPMailer\PHPMailer;
+
+require __DIR__ . '/lib/PHPMailer/Exception.php';
+require __DIR__ . '/lib/PHPMailer/PHPMailer.php';
+require __DIR__ . '/lib/PHPMailer/SMTP.php';
+
+const DESTINATARI = array('arep@arepsrl.it', 'prontointervento@arepsrl.it');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -60,17 +64,36 @@ $corpo = implode("\n", array(
 ));
 $corpo = preg_replace('/\r\n?/', "\n", $corpo);
 
-$oggetto = '=?UTF-8?B?' . base64_encode('Richiesta preventivo dal sito') . '?=';
+$config = is_file(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : null;
+if (empty($config['password'])) {
+    error_log('invia.php: config.php mancante o senza password');
+    rispondi(500, 'Invio non configurato');
+}
 
-$intestazioni = implode("\r\n", array(
-    'From: Sito AREP <' . MITTENTE . '>',
-    'Reply-To: ' . $email,
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-));
+$mail = new PHPMailer(true);
+try {
+    $mail->isSMTP();
+    $mail->Host       = $config['host'];
+    $mail->Port       = $config['porta'];
+    $mail->SMTPSecure = $config['sicurezza'];
+    $mail->SMTPAuth   = true;
+    $mail->Username   = $config['utente'];
+    $mail->Password   = $config['password'];
+    $mail->Timeout    = 15;
+    $mail->CharSet    = PHPMailer::CHARSET_UTF8;
 
-if (!mail(DESTINATARI, $oggetto, chunk_split(base64_encode($corpo)), $intestazioni, '-f' . MITTENTE)) {
+    // il mittente coincide con la casella autenticata
+    $mail->setFrom($config['utente'], 'Sito AREP');
+    foreach (DESTINATARI as $destinatario) {
+        $mail->addAddress($destinatario);
+    }
+    $mail->addReplyTo($email);
+    $mail->Subject = 'Richiesta preventivo dal sito';
+    $mail->Body    = $corpo;
+    $mail->send();
+} catch (\PHPMailer\PHPMailer\Exception $e) {
+    // il dettaglio resta nel log del server, non viene mostrato al visitatore
+    error_log('invia.php: ' . $mail->ErrorInfo);
     rispondi(500, 'Invio non riuscito');
 }
 
