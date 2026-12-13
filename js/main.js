@@ -210,7 +210,14 @@
         return;
       }
 
-      // bozza senza backend: apre il client di posta con la richiesta compilata
+      var button = form.querySelector(".form-submit");
+      var showNote = function (text) {
+        if (!note) return;
+        note.textContent = text;
+        note.classList.add("show");
+      };
+
+      // ripiego se invia.php non risponde: apre il client di posta con la richiesta compilata
       var val = function (id) {
         var el = form.querySelector(id);
         return el ? el.value.trim() : "";
@@ -224,12 +231,28 @@
         "",
         val("#cf-msg")
       ].join("\n");
-      window.location.href = "mailto:arep@arepsrl.it?subject=" +
-        encodeURIComponent("Richiesta preventivo dal sito") +
-        "&body=" + encodeURIComponent(body);
+      var openMailClient = function () {
+        window.location.href = "mailto:arep@arepsrl.it,prontointervento@arepsrl.it?subject=" +
+          encodeURIComponent("Richiesta preventivo dal sito") +
+          "&body=" + encodeURIComponent(body);
+        showNote("Si è aperto il tuo programma di posta con la richiesta già compilata: premi «Invia» per spedirla ad AREP.");
+      };
 
-      if (note) note.classList.add("show");
-      form.reset();
+      var data = new FormData(form);
+      if (button) button.disabled = true;
+      showNote("Invio in corso…");
+
+      fetch("invia.php", { method: "POST", body: data })
+        .then(function (res) { return res.json(); })
+        .then(function (json) {
+          if (!json.ok) throw new Error(json.error);
+          showNote("Richiesta inviata. Ti ricontatteremo al più presto.");
+          form.reset();
+        })
+        .catch(openMailClient)
+        .then(function () {
+          if (button) button.disabled = false;
+        });
     });
 
     // clear invalid state as the user fixes fields

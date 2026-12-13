@@ -609,6 +609,12 @@
               obbligatori.</p>
           </div>
 
+          <!-- campo trappola antispam: deve restare vuoto -->
+          <div style="position:absolute; left:-9999px" aria-hidden="true">
+            <label for="cf-website">Non compilare</label>
+            <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
           <div class="field two">
             <div>
               <label for="cf-name">Nome <span class="req" aria-hidden="true">*</span></label>
@@ -666,8 +672,7 @@
                 stroke-linejoin="round" />
             </svg>
           </button>
-          <p class="form-note" id="formNote" role="status">Si aprirà il tuo programma di posta con la richiesta già
-            compilata: premi «Invia» per spedirla ad AREP.</p>
+          <p class="form-note" id="formNote" role="status"></p>
         </form>
       </div>
     </section>
