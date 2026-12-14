@@ -1,8 +1,7 @@
 /* ==========================================================================
-   Persona — Freelancer vCard / personal portfolio template
-   Design layer (custom). Bootstrap 5 handles reset + grid only.
-   Palette "Rustic Charm": carbon / charcoal brown + spicy paprika accent on floral white.
-   Type:  Bricolage Grotesque (display) / Hanken Grotesk (body).
+   AREP s.r.l. — foglio di stile del sito
+   Palette: carbone e arancione su bianco caldo.
+   Caratteri: Bricolage Grotesque (titoli) / Hanken Grotesk (testo).
    ========================================================================== */
 
 :root {
@@ -51,6 +50,30 @@
   --wrap: 1200px;
 }
 
+/* -------------------------------------------------------------- reset --- */
+body { margin: 0; }
+h1, h2, h3, h4 { margin: 0 0 .5rem; }
+ol, ul { padding-left: 2rem; margin: 0 0 1rem; }
+dl { margin: 0 0 1rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .5rem; }
+figure { margin: 0 0 1rem; }
+b, strong { font-weight: bolder; }
+small { font-size: .875em; }
+img, svg { vertical-align: middle; }
+a { text-decoration: underline; }
+label { display: inline-block; }
+button { border-radius: 0; text-transform: none; }
+input, button, select, textarea {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+select { text-transform: none; }
+textarea { resize: vertical; }
+button, [type="submit"] { cursor: pointer; }
+
 /* --------------------------------------------------------------- base --- */
 * {
   box-sizing: border-box;
@@ -58,6 +81,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 72px; /* altezza dell'header fisso */
 }
 
 @media (prefers-reduced-motion: reduce) {

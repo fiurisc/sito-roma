@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Persona — vanilla JS only (no libraries). Every init guards its elements.
+   AREP s.r.l. — script del sito (JavaScript puro, senza librerie).
+   Ogni funzione controlla che i suoi elementi esistano.
    ========================================================================== */
 (function () {
   "use strict";
@@ -51,23 +52,6 @@
         close();
         toggle.focus();
       }
-    });
-  }
-
-  /* ---------------------------------------------------- smooth-scroll --- */
-  function initSmoothScroll() {
-    var links = document.querySelectorAll('a[href^="#"]');
-    if (!links.length) return;
-    links.forEach(function (link) {
-      link.addEventListener("click", function (e) {
-        var id = link.getAttribute("href");
-        if (!id || id === "#" || id.length < 2) return;
-        var target = document.querySelector(id);
-        if (!target) return;
-        e.preventDefault();
-        var top = target.getBoundingClientRect().top + window.scrollY - 72;
-        window.scrollTo({ top: top, behavior: prefersReduced ? "auto" : "smooth" });
-      });
     });
   }
 
@@ -302,7 +286,6 @@
   function boot() {
     initStickyHeader();
     initMobileNav();
-    initSmoothScroll();
     initScrollSpy();
     initReveal();
     initCounters();
