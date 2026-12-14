@@ -1578,3 +1578,86 @@ main {
     --logo-h: 56px;
   }
 }
+
+/* ------------------------------------------------------------ privacy --- */
+.form-privacy {
+  margin: .8rem 0 0;
+  font-size: .85rem;
+  color: var(--ink);
+}
+
+.form-privacy a,
+.legal a {
+  color: var(--marigold-d);
+  text-decoration: underline;
+}
+
+.legal {
+  max-width: 760px;
+}
+
+.legal h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 1.5rem 0 1rem;
+}
+
+.legal h2 {
+  font-size: 1.35rem;
+  margin: 2rem 0 .6rem;
+}
+
+.privacy-dialog {
+  width: min(820px, calc(100% - 2rem));
+  height: 85vh;
+  margin: auto;
+  padding: 3.5rem 0 0;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.privacy-dialog iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.in-popup .legal-back {
+  display: none;
+}
+
+.in-popup .section {
+  padding-block: 0 2rem;
+}
+
+.privacy-dialog::backdrop {
+  background: rgba(39, 40, 44, .7);
+}
+
+.privacy-close {
+  position: absolute;
+  top: .5rem; /* a metà della fascia alta 3.5rem */
+  right: .8rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--paper-line);
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--ink);
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.privacy-close:hover {
+  background: var(--marigold);
+  border-color: var(--marigold);
+  color: #FFFFFF;
+}
+
+body:has(.privacy-dialog[open]) {
+  overflow: hidden;
+}

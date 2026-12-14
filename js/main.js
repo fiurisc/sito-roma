@@ -262,6 +262,42 @@
     });
   }
 
+  /* ---------------------------------------------- privacy popup ------- */
+  function initPrivacyDialog() {
+    var dialog = document.getElementById("privacyDialog");
+    if (!dialog || !dialog.showModal) return; // senza <dialog> il link apre la pagina
+    var frame = document.getElementById("privacyFrame");
+    var close = dialog.querySelector(".privacy-close");
+
+    // Esc premuto mentre si legge dentro l'iframe (non accessibile aprendo il sito da disco)
+    frame.addEventListener("load", function () {
+      try {
+        frame.contentDocument.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") dialog.close();
+        });
+      } catch (err) { /* resta la X */ }
+    });
+
+    // il testo sta solo in privacy.html, mostrata dentro il popup
+    document.querySelectorAll("a[data-privacy]").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // nuova scheda o finestra
+        e.preventDefault();
+        if (!frame.getAttribute("src")) frame.src = link.getAttribute("href");
+        dialog.showModal();
+        close.focus();
+      });
+    });
+
+    close.addEventListener("click", function () { dialog.close(); });
+    // clic sullo sfondo: il bersaglio è il dialog stesso
+    dialog.addEventListener("click", function (e) {
+      if (e.target !== dialog) return;
+      var r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
+  }
+
   /* ----------------------------------------------------------- boot ---- */
   function boot() {
     initStickyHeader();
@@ -272,6 +308,7 @@
     initCounters();
     initFilters();
     initContactForm();
+    initPrivacyDialog();
   }
 
   if (document.readyState === "loading") {
